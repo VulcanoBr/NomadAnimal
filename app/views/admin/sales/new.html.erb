@@ -1,0 +1,66 @@
+<div class="max-w-6xl mx-auto px-4 py-8" data-controller="pos">
+  <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+    <h1 class="text-3xl font-black text-slate-900 tracking-tighter uppercase">Nova Venda <span class="text-indigo-600">NomadAnimal</span></h1>
+    
+    <%# BOTÃO DE CANCELAR VENDA %>
+    <%= link_to admin_sales_path, class: "flex items-center gap-2 px-6 py-3 bg-white border border-red-200 text-red-600 font-bold rounded-2xl hover:bg-red-50 transition shadow-sm active:scale-95" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      Cancelar Venda
+    <% end %>
+  </div>
+
+  <%= form_with(model: [:admin, @sale], class: "grid grid-cols-1 lg:grid-cols-3 gap-8") do |f| %>
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Identificação do Cliente -->
+      <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
+        <%= f.label :customer_id, "Cliente", class: "text-[10px] font-black text-slate-400 uppercase block mb-2" %>
+        <%= f.collection_select :customer_id, Customer.active.order(:name), :id, :name, 
+            { include_blank: "Consumidor Final" }, required: true,
+            class: "w-full rounded-2xl border-slate-200 py-3 font-bold" %>
+      </div>
+
+      <!-- Itens -->
+      <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
+        <div data-pos-target="itemsContainer">
+          <%= f.fields_for :sale_items do |item_f| %>
+            <%= render "sale_item_fields", f: item_f %>
+          <% end %>
+        </div>
+
+        <button type="button" data-action="click->pos#addItem" class="w-full py-4 border-2 border-dashed border-slate-100 rounded-2xl text-slate-400 font-bold hover:bg-slate-50 transition">
+          + Adicionar Item
+        </button>
+      </div>
+    </div>
+
+    <!-- Resumo e Pagamento -->
+    <div class="space-y-6">
+      <div class="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl sticky top-24">
+        <div class="space-y-4 mb-8">
+          <div class="flex justify-between text-slate-400 text-[10px] font-black uppercase">
+            <span>Subtotal</span>
+            <span data-pos-target="subtotalDisplay">R$ 0,00</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400 text-[10px] font-black uppercase">Desconto</span>
+            <%= f.number_field :discount_amount, value: 0, step: 0.01, class: "bg-slate-800 border-none rounded-xl text-right w-24 text-white", data: { pos_target: "discountInput", action: "input->pos#calculate" } %>
+          </div>
+          <div class="pt-6 border-t border-slate-800 flex justify-between items-end">
+            <span class="text-xl font-black">Total</span>
+            <span class="text-4xl font-black text-indigo-400" data-pos-target="totalDisplay">R$ 0,00</span>
+          </div>
+        </div>
+
+        <%= f.submit "Concluir Venda", class: "w-full py-5 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-500 transition-all cursor-pointer",
+            data: { pos_target: "submitButton" } %>
+      </div>
+    </div>
+
+    <!-- Template para o Stimulus -->
+    <template data-pos-target="template">
+      <%= f.fields_for :sale_items, SaleItem.new, child_index: "NEW_RECORD" do |item_f| %>
+        <%= render "sale_item_fields", f: item_f %>
+      <% end %>
+    </template>
+  <% end %>
+</div>

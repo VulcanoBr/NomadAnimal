@@ -1,0 +1,36 @@
+<!-- app/views/portal/securities/edit.html.erb -->
+<div class="max-w-2xl mx-auto px-4">
+  <div class="mb-10">
+    <h1 class="text-3xl font-black text-slate-900">Segurança</h1>
+    <p class="text-slate-500 font-medium">Altere sua senha de acesso ao portal.</p>
+  </div>
+
+  <%= form_with(model: @user, url: portal_security_path, method: :patch, class: "space-y-6") do |f| %>
+    <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">
+      
+      <div>
+        <label class="block text-xs font-black text-slate-400 uppercase mb-2">Senha Atual</label>
+        <%= password_field_tag :current_password, nil, required: true, class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        <% if @user.errors[:current_password].any? %>
+          <p class="text-red-500 text-xs mt-1 font-bold"><%= @user.errors[:current_password].first %></p>
+        <% end %>
+      </div>
+
+      <hr class="border-slate-50">
+
+      <div>
+        <%= f.label :password, "Nova Senha", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+        <%= f.password_field :password, required: true, class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+      </div>
+
+      <div>
+        <%= f.label :password_confirmation, "Confirmar Nova Senha", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+        <%= f.password_field :password_confirmation, required: true, class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+      </div>
+
+      <div class="pt-4">
+        <%= f.submit "Atualizar Senha", class: "w-full py-4 bg-slate-900 text-white font-black rounded-2xl shadow-lg hover:bg-slate-800 transition cursor-pointer" %>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,152 @@
+<%= form_with(model: [:admin, appointment], 
+              data: { 
+                controller: "appointment-form appointment-slots",
+                appointment_slots_current_starts_at_value: appointment.starts_at&.iso8601 
+              }, 
+              class: "space-y-8") do |f| %>
+
+  <% if appointment.errors.any? %>
+    <div class="bg-red-50 p-6 rounded-2xl border-l-4 border-red-500 text-red-700">
+      <h2 class="font-bold mb-2">Verifique os seguintes erros:</h2>
+      <ul class="list-disc list-inside text-sm">
+        <% appointment.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-xl space-y-10">
+    
+    <!-- SEÇÃO 1: CLIENTE E PET (LINHA 1) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <%= f.label :customer_id, "👤 Cliente / Tutor", class: "block text-sm font-black text-slate-700 uppercase tracking-widest" %>
+        <%= f.collection_select :customer_id, @customers, :id, :name, 
+            { prompt: "Selecione o Cliente" }, 
+            { 
+              class: "w-full rounded-2xl border-slate-200 py-4 focus:ring-indigo-500 font-medium",
+              data: { 
+                appointment_form_target: "customerSelect",
+                action: "change->appointment-form#filterPets" 
+              } 
+            } %>
+      </div>
+
+      <div class="space-y-2">
+        <%= f.label :pet_id, "🐾 Pet do Cliente", class: "block text-sm font-black text-slate-700 uppercase tracking-widest" %>
+        <%= f.collection_select :pet_id, 
+            (appointment.customer ? appointment.customer.pets : []), :id, :name, 
+            { prompt: appointment.customer ? "Selecione o Pet" : "Selecione o Cliente primeiro" }, 
+            { 
+              class: "w-full rounded-2xl border-slate-200 py-4 focus:ring-indigo-500 font-medium",
+              disabled: appointment.customer.nil?,
+              data: { 
+                appointment_form_target: "petSelect",
+                appointment_slots_target: "petSelect",
+                action: "change->appointment-slots#petChanged" 
+              } 
+            } %>
+        <div class="hidden text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-100 rounded-lg px-3 py-1 mt-1"
+             data-appointment-slots-target="petWarning">
+          Selecione um pet antes de escolher a data ou o serviço.
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 2: DATA E SERVIÇO (LINHA 2) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 border-t border-slate-50">
+      <div class="space-y-2">
+        <%= f.label :starts_at, "⏰ Data do Atendimento", class: "block text-sm font-black text-slate-700 uppercase tracking-widest" %>
+        <%= f.date_field :starts_at, 
+            min: Date.current.to_s,
+            data: {
+              appointment_slots_target: "date",
+              action: "change->appointment-slots#dateChanged" 
+            },
+            class: "w-full rounded-2xl border-slate-200 py-4 focus:ring-indigo-500 font-medium" %>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <%= f.label :service_id, "🚿 Serviço", class: "block text-sm font-black text-slate-700 uppercase tracking-widest mb-2" %>
+          <%= f.select :service_id,
+            options_for_select(
+              @services.map do |service|
+                [ service.name, service.id,
+                  {
+                    data: {
+                      service: {
+                        name: service.name,
+                        duration_minutes: service.duration_minutes,
+                        price: number_to_currency(service.price, unit: "R$ ", separator: ",", delimiter: ".")
+                      }.to_json
+                    }
+                  }
+                ]
+              end,
+              appointment.service_id
+            ),
+            { prompt: "O que vamos fazer?" },
+            { 
+              class: "w-full rounded-2xl border-slate-200 py-4 focus:ring-indigo-500 font-medium",
+              data: {
+                appointment_slots_target: "service",
+                action: "change->appointment-slots#serviceChanged"
+              }
+            } %>
+        </div>
+
+        <!-- Info do Serviço (Aparece logo abaixo do select de serviço) -->
+        <div class="flex justify-between hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-100 animate-in fade-in slide-in-from-top-2 duration-300"
+             data-appointment-slots-target="serviceInfo">
+          <div class="text-sm font-bold text-indigo-700">
+            <span data-appointment-slots-target="servicePrice"></span>
+          </div>
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-tight">
+            <span data-appointment-slots-target="serviceDuration"></span> min
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 3: HORÁRIOS (LINHA 3 - OCUPA LARGURA TOTAL) -->
+    <div data-appointment-slots-target="slotsWrapper" class="hidden pt-8 border-t border-slate-50">
+      <p class="text-sm font-black text-slate-700 uppercase tracking-widest mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 bg-indigo-500 rounded-full"></span>
+        Horários Disponíveis
+      </p>
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3"
+           data-appointment-slots-target="slotsContainer">
+        <!-- Slots via JS -->
+      </div>
+      <%= f.hidden_field :starts_at, data: { appointment_slots_target: "startsAt" } %>
+    </div>
+
+    <!-- SEÇÃO 4: STATUS E PROFISSIONAL (LINHA 4) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 border-t border-slate-50">
+      <div class="space-y-2">
+        <%= f.label :status, "📊 Status Atual", class: "block text-sm font-black text-slate-700 uppercase tracking-widest" %>
+        <%= f.select :status, Appointment.statuses.keys.map { |s| [s.humanize, s] }, {}, 
+            class: "w-full rounded-2xl border-slate-200 py-4 font-bold text-indigo-600 focus:ring-indigo-500" %>
+      </div>
+
+      <div class="space-y-2">
+        <%= f.label :employee_id, "👨‍⚕️ Profissional Responsável", class: "block text-sm font-black text-slate-700 uppercase tracking-widest" %>
+        <%= f.collection_select :employee_id, User.where(role: [:admin, :employee]), :id, :email, 
+            { prompt: "Escalar funcionário..." }, 
+            { class: "w-full rounded-2xl border-slate-200 py-4 focus:ring-amber-500 font-medium bg-amber-50/30" } %>
+        <p class="text-[10px] text-amber-600 font-bold uppercase tracking-tighter">* Obrigatório para iniciar o atendimento</p>
+      </div>
+    </div>
+
+    <!-- BOTÕES DE AÇÃO -->
+    <div class="pt-10 flex flex-col md:flex-row gap-4">
+      <%= f.submit "Confirmar Agendamento", 
+          class: "flex-1 py-5 bg-indigo-600 text-white font-black rounded-3xl shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:-translate-y-1 transition-all cursor-pointer text-lg" %>
+      
+      <%= link_to "Cancelar", admin_appointments_path, 
+          class: "px-10 py-5 bg-slate-100 text-slate-500 font-black rounded-3xl hover:bg-slate-200 transition text-center" %>
+    </div>
+  </div>
+<% end %>

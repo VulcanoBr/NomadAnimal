@@ -1,0 +1,219 @@
+<!-- app/views/pages/contact.html.erb -->
+<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 py-24 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl shadow-lg mb-6">
+        <span class="text-4xl">✉️</span>
+      </div>
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+        Entre em Contato
+      </h1>
+      <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+        Estamos aqui para ajudar você e seu pet. Envie sua mensagem que retornaremos o mais breve possível!
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Formulário de Contato -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-12" data-controller="maskphone">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">Envie sua Mensagem</h2>
+
+          <%= form_with model: @contact_message, url: send_contact_path, local: true, class: "space-y-6" do |f| %>
+            <!-- Erros -->
+            <% if @contact_message&.errors&.any? %>
+              <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-lg" role="alert">
+                <div class="flex">
+                  <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                  </svg>
+                  <div>
+                    <h3 class="text-sm font-medium text-red-800 mb-2">
+                      <%= pluralize(@contact_message.errors.count, "erro") %> encontrado:
+                    </h3>
+                    <ul class="text-sm text-red-700 list-disc list-inside">
+                      <% @contact_message.errors.full_messages.each do |message| %>
+                        <li><%= message %></li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Nome -->
+              <div>
+                <%= f.label :name, "Nome Completo", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= f.text_field :name, 
+                    required: true,
+                    placeholder: "João da Silva",
+                    class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" %>
+              </div>
+
+              <!-- Email -->
+              <div>
+                <%= f.label :email, "E-mail", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= f.email_field :email, 
+                    required: true,
+                    placeholder: "seu@email.com",
+                    class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" %>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Telefone -->
+              <div>
+                <%= f.label :phone, "Telefone (opcional)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= f.text_field :phone, 
+                    placeholder: "(11) 98765-4321", maxlength: "15", "data-maskphone-target": "inputPhone", 
+                    "data-action": "keyup->maskphone#addMaskToPhoneFields",
+                    class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" %>
+              </div>
+
+              <!-- Assunto -->
+              <div>
+                <%= f.label :subject, "Assunto", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= f.select :subject,
+                    options_for_select([
+                      ['Selecione um assunto', ''],
+                      ['Dúvidas sobre serviços', 'Dúvidas sobre serviços'],
+                      ['Agendamento', 'Agendamento'],
+                      ['Produtos', 'Produtos'],
+                      ['Reclamação', 'Reclamação'],
+                      ['Sugestão', 'Sugestão'],
+                      ['Parceria', 'Parceria'],
+                      ['Outros', 'Outros']
+                    ], @contact_message.subject),
+                    {},
+                    required: true,
+                    class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" %>
+              </div>
+            </div>
+
+            <!-- Mensagem -->
+            <div>
+              <%= f.label :message, "Mensagem", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+              <%= f.text_area :message,
+                  required: true,
+                  rows: 6,
+                  placeholder: "Escreva sua mensagem aqui... (mínimo 10 caracteres)",
+                  class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition resize-none" %>
+              <p class="mt-2 text-sm text-gray-500">Mínimo de 10 caracteres, máximo de 2000.</p>
+            </div>
+
+            <!-- Botão de Envio -->
+            <%= f.submit "Enviar Mensagem",
+                class: "w-full md:w-auto px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-lg font-bold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer" %>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Informações de Contato -->
+      <div class="lg:col-span-1 space-y-6">
+        <!-- Informações -->
+        <div class="bg-white rounded-2xl shadow-2xl p-8">
+          <h3 class="text-xl font-bold text-gray-900 mb-6">Outras Formas de Contato</h3>
+          
+          <div class="space-y-6">
+            <!-- Telefone -->
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4">
+                <h4 class="text-sm font-semibold text-gray-900">Telefone</h4>
+                <a href="tel:+5511987654321" class="text-indigo-600 hover:text-indigo-700 font-medium">
+                  (11) 98765-4321
+                </a>
+                <p class="text-xs text-gray-500 mt-1">Seg-Sex: 8h-18h | Sáb: 8h-14h</p>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4">
+                <h4 class="text-sm font-semibold text-gray-900">E-mail</h4>
+                <a href="mailto:contato@nomadanimal.com" class="text-indigo-600 hover:text-indigo-700 font-medium break-all">
+                  contato@nomadanimal.com
+                </a>
+                <p class="text-xs text-gray-500 mt-1">Respondemos em até 24h</p>
+              </div>
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4">
+                <h4 class="text-sm font-semibold text-gray-900">WhatsApp</h4>
+                <a href="https://wa.me/5511987654321" target="_blank" class="text-indigo-600 hover:text-indigo-700 font-medium">
+                  (11) 98765-4321
+                </a>
+                <p class="text-xs text-gray-500 mt-1">Atendimento rápido</p>
+              </div>
+            </div>
+
+            <!-- Endereço -->
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-pink-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4">
+                <h4 class="text-sm font-semibold text-gray-900">Endereço</h4>
+                <p class="text-gray-600 text-sm">
+                  Rua Exemplo, 123<br>
+                  Centro - São Paulo, SP<br>
+                  CEP: 01234-567
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horários -->
+        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl shadow-2xl p-8 text-white">
+          <h3 class="text-xl font-bold mb-4">Horário de Atendimento</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center pb-3 border-b border-white/20">
+              <span class="font-medium">Segunda - Sexta</span>
+              <span class="font-bold">08h - 18h</span>
+            </div>
+            <div class="flex justify-between items-center pb-3 border-b border-white/20">
+              <span class="font-medium">Sábado</span>
+              <span class="font-bold">08h - 14h</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="font-medium">Domingo</span>
+              <span class="font-bold text-red-300">Fechado</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

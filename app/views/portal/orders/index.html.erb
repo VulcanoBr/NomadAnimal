@@ -1,0 +1,53 @@
+<!-- app/views/portal/orders/index.html.erb -->
+<div class="max-w-5xl mx-auto px-4">
+  <div class="mb-10">
+    <h1 class="text-3xl font-black text-slate-900">Histórico de Compras</h1>
+    <p class="text-slate-500 font-medium">Consulte todos os produtos e serviços adquiridos no NomadAnimal.</p>
+  </div>
+
+  <% if @orders.any? %>
+    <div class="space-y-4">
+      <% @orders.each do |order| %>
+        <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition group flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-xl">
+              🛍️
+            </div>
+            <div>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pedido #<%= order.id %> - <%= order.status %></p>
+              <p class="font-bold text-slate-800"><%= l order.created_at, format: :long %></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 md:flex-1 md:justify-center px-4">
+            <% order.sale_items.limit(3).each do |item| %>
+              <span class="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-bold rounded-lg uppercase">
+                <%= item.itemable.name.truncate(20) %>
+              </span>
+            <% end %>
+            <% if order.sale_items.count > 3 %>
+              <span class="text-[10px] text-slate-400 font-bold">+<%= order.sale_items.count - 3 %> itens</span>
+            <% end %>
+          </div>
+
+          <div class="flex items-center gap-6 text-right">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase">Total</p>
+              <p class="text-xl font-black text-slate-900"><%= number_to_currency order.total_amount %></p>
+            </div>
+            <%= link_to portal_order_path(order), class: "p-3 bg-slate-100 text-slate-600 rounded-xl hover:bg-indigo-600 hover:text-white transition" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-[3rem] p-20 text-center">
+      <div class="text-5xl mb-4 text-slate-300">🛒</div>
+      <p class="text-slate-400 font-medium">Você ainda não realizou compras conosco.</p>
+    </div>
+  <% end %>
+</div>

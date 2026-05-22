@@ -1,0 +1,45 @@
+<div class="max-w-7xl mx-auto px-4">
+  <div class="flex justify-between items-center mb-10">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 tracking-tight">Catálogo de Serviços</h1>
+      <p class="text-slate-500 font-medium">Configure os preços e durações dos serviços oferecidos.</p>
+    </div>
+    <%= link_to new_admin_service_path, class: "bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition flex items-center gap-2" do %>
+      <span>✨</span> Novo Serviço
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @services.each do |service| %>
+      <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+        <div class="flex justify-between items-start mb-6">
+          <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-2xl group-hover:rotate-12 transition">
+            🚿
+          </div>
+          <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest <%= service.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
+            <%= service.active ? 'Ativo' : 'Inativo' %>
+          </span>
+        </div>
+
+        <h3 class="text-xl font-black text-slate-900 mb-2"><%= service.name %></h3>
+        <p class="text-sm text-slate-500 line-clamp-2 mb-6 h-10"><%= service.description %></p>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="bg-slate-50 p-4 rounded-2xl text-center">
+            <p class="text-[10px] font-black text-slate-400 uppercase">Preço</p>
+            <p class="text-lg font-black text-indigo-600"><%= number_to_currency service.price %></p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-2xl text-center">
+            <p class="text-[10px] font-black text-slate-400 uppercase">Duração</p>
+            <p class="text-lg font-black text-slate-700"><%= service.duration_minutes %> min</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <%= link_to "Detalhes", admin_service_path(service), class: "flex-1 text-center py-3 bg-slate-900 text-white rounded-xl font-bold text-xs hover:bg-slate-800 transition" %>
+          <%= link_to "Editar", edit_admin_service_path(service), class: "px-4 py-3 border border-slate-200 text-slate-400 rounded-xl hover:bg-slate-50 transition" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

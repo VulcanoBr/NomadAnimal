@@ -1,0 +1,38 @@
+<div class="max-w-4xl mx-auto px-4">
+  <div class="mb-10 text-center">
+    <h1 class="text-3xl font-black text-slate-900 uppercase tracking-tighter">Buscar Animal</h1>
+    <p class="text-slate-500 font-medium">Localize o pet pelo nome para acessar a ficha técnica.</p>
+  </div>
+
+  <div class="mb-10">
+    <%= form_with url: staff_pets_path, method: :get, class: "flex gap-2" do |f| %>
+      <%= f.text_field :query, value: @query, placeholder: "Digite o nome do pet...", 
+          class: "w-full rounded-2xl border-slate-200 py-4 px-6 focus:ring-indigo-500 text-lg shadow-sm" %>
+      <%= f.submit "Buscar", class: "bg-indigo-600 text-white px-8 rounded-2xl font-black hover:bg-indigo-700 cursor-pointer transition shadow-lg shadow-indigo-100" %>
+    <% end %>
+  </div>
+
+  <% if @pets.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <% @pets.each do |pet| %>
+        <%# CORRIGIDO: Adicionado o 'do' no final da linha abaixo %>
+        <%= link_to staff_pet_path(pet), class: "bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition flex items-center gap-4 group" do %>
+          <div class="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition shrink-0">
+            <%= pet.species == 'Cão' ? '🐶' : '🐱' %>
+          </div>
+          <div>
+            <p class="text-xl font-black text-slate-800"><%= pet.name %></p>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest"><%= pet.breed %></p>
+            <p class="text-[10px] text-indigo-500 font-bold mt-1 uppercase">Dono: <%= pet.customer.name %></p>
+          </div>
+        <% end %> <%# Fim do link_to %>
+      <% end %> <%# Fim do loop each %>
+    </div>
+  <% elsif @query.present? %>
+    <div class="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+      <div class="text-4xl mb-4">🔍</div>
+      <p class="text-slate-400 font-bold uppercase tracking-widest text-sm">Nenhum pet encontrado</p>
+      <p class="text-slate-400 text-xs mt-1">Não encontramos resultados para "<%= @query %>".</p>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,58 @@
+<div class="max-w-4xl mx-auto px-4">
+  <div class="mb-10">
+    <%= link_to "← Continuar Comprando", portal_products_path, class: "text-sm font-bold text-slate-400 hover:text-indigo-600" %>
+    <h1 class="text-3xl font-black text-slate-900 mt-4">Meu Carrinho</h1>
+  </div>
+
+  <% if @cart_items.any? %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      
+      <!-- Lista de Itens -->
+      <div class="lg:col-span-2 space-y-4">
+        <% @cart_items.each do |item| %>
+          <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl">
+                <%= product_icon(item[:product].category.name) %>
+              </div>
+              <div>
+                <p class="font-bold text-slate-800"><%= item[:product].name %></p>
+                <p class="text-xs text-slate-400">
+                  <%= item[:quantity] %> un x <%= number_to_currency item[:product].price %>
+                </p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="font-black text-slate-900 mb-2"><%= number_to_currency item[:subtotal] %></p>
+              <%= button_to "Remover", portal_remove_item_cart_path(product_id: item[:product].id), 
+                  method: :delete, 
+                  class: "text-[10px] font-black text-red-400 uppercase tracking-widest hover:text-red-600" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Finalização -->
+      <div class="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl h-fit sticky top-24">
+        <h3 class="text-lg font-bold mb-6">Resumo</h3>
+        <div class="flex justify-between items-end mb-8">
+          <span class="text-slate-400 font-medium">Total</span>
+          <span class="ml-4 text-4xl font-black text-white"><%= number_to_currency @total %></span>
+        </div>
+
+        <%= button_to "Finalizar Pedido", portal_checkouts_path, 
+            method: :post, 
+            class: "w-full py-4 bg-indigo-600 text-white font-black rounded-2xl shadow-lg hover:bg-indigo-700 transition cursor-pointer" %>
+        
+        <p class="text-[10px] text-center text-slate-500 mt-6 uppercase font-bold tracking-widest">
+          Pagamento via PIX ou na retirada
+        </p>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center py-20 bg-white rounded-[3rem] border border-dashed border-slate-200">
+      <p class="text-slate-400 font-bold mb-4">Seu carrinho está vazio.</p>
+      <%= link_to "Ver Produtos", portal_products_path, class: "px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl inline-block" %>
+    </div>
+  <% end %>
+</div>

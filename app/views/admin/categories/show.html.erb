@@ -1,0 +1,58 @@
+<!-- app/views/admin/product_categories/show.html.erb -->
+<div class="px-4 sm:px-6 lg:px-8">
+  <div class="mb-6">
+    <%= link_to admin_categories_path, class: "inline-flex items-center text-gray-600 hover:text-gray-900" do %>
+      <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+      </svg>
+      Voltar
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-white"><%= @category.name %></h1>
+          <p class="text-indigo-100 mt-2">
+            <%= pluralize(@products.count, 'produto') %> nesta categoria
+          </p>
+        </div>
+        <%= link_to edit_admin_category_path(@category), 
+            class: "px-4 py-2 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition" do %>
+          Editar Categoria
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Produtos -->
+    <div class="p-6">
+      <% if @products.any? %>
+        <div class="space-y-4">
+          <% @products.each do |product| %>
+            <%= link_to admin_product_path(product), class: "block p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition" do %>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-medium text-gray-900"><%= product.name %></p>
+                  <p class="text-sm text-gray-600 mt-1">
+                    <%= number_to_currency(product.price) %> • Estoque: <%= product.stock_quantity %>
+                  </p>
+                </div>
+                <%= stock_status_badge(product) %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+
+        <% if @products.total_pages > 1 %>
+          <div class="mt-6">
+            <%= paginate @products %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="text-center text-gray-500 py-12">Nenhum produto nesta categoria</p>
+      <% end %>
+    </div>
+  </div>
+</div>

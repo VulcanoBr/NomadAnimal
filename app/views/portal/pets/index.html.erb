@@ -1,0 +1,46 @@
+<div class="max-w-5xl mx-auto">
+  <div class="flex justify-between items-end mb-8">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900">Meus Pets</h1>
+      <p class="text-slate-500 font-medium">Gerencie a saúde e os agendamentos dos seus melhores amigos.</p>
+    </div>
+    <!-- Link para agendar direto -->
+    <%= link_to new_portal_appointment_path, class: "bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-100" do %>
+      + Agendar Serviço
+    <% end %>
+    <%= link_to new_portal_pet_path, class: "bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-100" do %>
+      + Novo Pet
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @pets.each do |pet| %>
+      <div class="group bg-white rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+        <div class="aspect-video bg-slate-100 relative">
+          <% if pet.photo.attached? %>
+            <%= image_tag pet.photo, class: "w-full h-full object-cover" %>
+          <% else %>
+            <div class="w-full h-full flex items-center justify-center text-5xl">🐾</div>
+          <% end %>
+          <div class="absolute top-4 right-4">
+             <span class="px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-[10px] font-black uppercase tracking-widest text-indigo-600">
+               <%= pet.species %>
+             </span>
+          </div>
+        </div>
+        
+        <div class="p-6">
+          <h3 class="text-xl font-black text-slate-800 mb-1">
+            <%= link_to pet.name, portal_pet_path(pet), class: "hover:text-indigo-600 transition-colors duration-200" %>
+          </h3>
+          <p class="text-sm text-slate-400 font-bold uppercase tracking-tighter mb-4"><%= pet.breed %></p>
+          
+          <div class="flex gap-2">
+            <%= link_to "Ver Prontuário", portal_pet_path(pet), class: "flex-1 text-center py-3 bg-slate-50 text-slate-700 rounded-xl font-bold text-xs hover:bg-indigo-50 hover:text-indigo-600 transition" %>
+            <%= link_to "Agendar", new_portal_appointment_path(pet_id: pet.id), class: "px-4 py-3 bg-indigo-600 text-white rounded-xl font-bold text-xs hover:bg-indigo-700 transition" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

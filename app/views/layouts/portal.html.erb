@@ -1,0 +1,125 @@
+<!-- app/views/layouts/portal.html.erb -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>NomadAnimal - Portal do Tutor</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="bg-slate-50 text-slate-900 font-sans">
+    <!-- Navbar Mobile -->
+    <nav class="bg-white border-b border-slate-100 p-4 sticky top-0 z-50 md:hidden">
+      <div class="flex justify-between items-center">
+        <span class="font-bold text-indigo-600">NomadAnimal</span>
+        <button class="text-slate-500">Menu</button>
+      </div>
+    </nav>
+
+    <div class="flex min-h-screen">
+      <!-- Sidebar Desktop -->
+      <aside class="w-64 bg-white border-r border-slate-100 hidden md:flex flex-col sticky top-0 h-screen">
+        <div class="p-8">
+          <h1 class="text-2xl font-black text-indigo-600 tracking-tighter">Nomad<span class="text-slate-800">Animal</span></h1>
+          <p class="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Portal do Tutor</p>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2">
+          <%= link_to portal_root_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition bg-indigo-50 text-indigo-700" do %>
+            <span>🏠</span> Início
+          <% end %>
+          <%= link_to edit_portal_profile_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm #{current_page?(edit_portal_profile_path) ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50'}" do %>
+            <span>👤</span> Meu Perfil
+          <% end %>
+
+          <%= link_to edit_portal_security_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm #{current_page?(edit_portal_security_path) ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50'}" do %>
+            <span>🔒</span> Segurança
+          <% end %>
+          <%= link_to portal_pets_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-50 transition" do %>
+            <span>🐶</span> Meus Pets
+          <% end %>
+          <%= link_to portal_appointments_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm #{current_page?(portal_appointments_path) ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50'}" do %>
+            <span>📅</span> Meus Agendamentos
+          <% end %>
+          <%= link_to portal_orders_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-50 transition" do %>
+            <span>🛍️</span> Minhas Compras
+          <% end %>
+          <%= link_to portal_products_path, class: "flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm #{current_page?(portal_products_path) ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50'}" do %>
+            <span>🛒</span> Loja / Produtos
+          <% end %>
+        </nav>
+
+        <div class="p-6 border-t border-slate-50">
+           <div class="flex items-center gap-3 mb-4">
+              <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-xs font-bold text-indigo-600">
+                <%= current_customer.name.first %>
+              </div>
+              <span class="text-xs font-bold text-slate-700 truncate"><%= current_customer.name %></span>
+           </div>
+           <%= button_to "Sair", session_path, method: :delete, class: "w-full py-2 bg-slate-800 text-red-400 text-xs font-bold rounded-lg hover:bg-red-500 hover:text-white transition" %>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-2 md:p-10 max-w-5xl">
+        <%= render "shared/flash" if flash.any? %>
+        <%= yield %>
+      </main>
+    </div>
+    <dialog
+      id="turbo-confirm"
+      class="fixed inset-0 m-auto rounded-xl p-0 shadow-xl backdrop:bg-black/50"
+    >
+      <form method="dialog" class="min-w-[350px]">
+        <div class="bg-white rounded-xl overflow-hidden">
+
+          <!-- Header -->
+          <div class="px-6 pt-6 pb-4">
+            <h2 class="flex items-center gap-2 text-lg font-bold text-red-600">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M8.257 3.099c.765-1.36 2.72-1.36 3.486 0l6.518 11.586c.75 1.333-.214 2.99-1.743 2.99H3.482c-1.53 0-2.493-1.657-1.743-2.99L8.257 3.1zM11 14a1 1 0 10-2 0 1 1 0 002 0zm-1-7a1 1 0 00-.993.883L9 8v4a1 1 0 001.993.117L11 12V8a1 1 0 00-1-1z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              Confirmação
+            </h2>
+
+            <p
+              id="turbo-confirm-message"
+              class="mt-3 text-base text-gray-700"
+            >
+              Tem certeza?
+            </p>
+          </div>
+
+          <!-- Footer -->
+          <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3">
+            <button
+              value="cancel"
+              class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            >
+              Cancelar
+            </button>
+
+            <button
+              value="confirm"
+              class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              Confirmar
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </dialog>
+
+  </body>
+</html>

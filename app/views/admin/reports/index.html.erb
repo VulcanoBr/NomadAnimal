@@ -1,0 +1,86 @@
+<!-- app/views/admin/reports/index.html.erb -->
+<div class="max-w-7xl mx-auto px-4 pb-12">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 tracking-tight">Relatórios Financeiros</h1>
+      <p class="text-slate-500 font-medium">Análise de performance e saúde do NomadAnimal.</p>
+    </div>
+
+    <!-- Filtro de Mês -->
+    <%= form_with url: admin_reports_path, method: :get, class: "flex gap-2" do |f| %>
+      <%= f.month_field :month, value: @date.strftime("%Y-%m"), 
+          onchange: "this.form.submit()",
+          class: "rounded-xl border-slate-200 text-slate-700 font-bold focus:ring-indigo-500" %>
+    <% end %>
+  </div>
+
+  <!-- KPIs Principais -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <!-- Card Receita -->
+    <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm relative overflow-hidden">
+      <div class="absolute top-0 right-0 p-4 opacity-10 text-green-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+      </div>
+      <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">Receitas</p>
+      <p class="text-4xl font-black text-slate-900 mt-2"><%= number_to_currency @total_income %></p>
+      <p class="text-xs text-green-500 font-bold mt-2">↑ Entradas do mês</p>
+    </div>
+
+    <!-- Card Despesas -->
+    <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm relative overflow-hidden">
+      <div class="absolute top-0 right-0 p-4 opacity-10 text-red-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" /></svg>
+      </div>
+      <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">Despesas</p>
+      <p class="text-4xl font-black text-slate-900 mt-2"><%= number_to_currency @total_expense %></p>
+      <p class="text-xs text-red-500 font-bold mt-2">↓ Saídas e custos</p>
+    </div>
+
+    <!-- Card Lucro -->
+    <div class="bg-indigo-600 p-8 rounded-3xl shadow-xl shadow-indigo-100 relative overflow-hidden">
+      <p class="text-sm font-bold text-indigo-200 uppercase tracking-widest">Resultado Líquido</p>
+      <p class="text-4xl font-black text-white mt-2"><%= number_to_currency @net_profit %></p>
+      <div class="mt-4 w-full bg-indigo-700 rounded-full h-1.5">
+        <div class="bg-white h-1.5 rounded-full" style="width: <%= [@net_profit / (@total_income > 0 ? @total_income : 1) * 100, 0].max %>%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Mais Vendidos: Serviços -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-8 shadow-sm">
+      <h3 class="text-xl font-bold text-slate-800 mb-6">Top 5 Serviços</h3>
+      <div class="space-y-4">
+        <% @top_services.each do |name, count| %>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium"><%= name %></span>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold text-slate-900"><%= count %> ated.</span>
+              <div class="w-32 bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-indigo-500 h-full" style="width: <%= (count.to_f / @top_services.first[1] * 100).to_i %>%"></div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Mais Vendidos: Produtos -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-8 shadow-sm">
+      <h3 class="text-xl font-bold text-slate-800 mb-6">Top 5 Produtos</h3>
+      <div class="space-y-4">
+        <% @top_products.each do |name, qty| %>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 font-medium"><%= name %></span>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold text-slate-900"><%= qty %> unid.</span>
+              <div class="w-32 bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full" style="width: <%= (qty.to_f / @top_products.first[1] * 100).to_i %>%"></div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

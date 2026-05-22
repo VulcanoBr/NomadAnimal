@@ -1,0 +1,60 @@
+<div class="max-w-4xl mx-auto px-4">
+  <div class="mb-8 flex justify-between items-center">
+    <%= link_to "← Voltar para Catálogo", admin_services_path, class: "text-sm font-bold text-slate-400 hover:text-indigo-600 transition" %>
+    <%= link_to "Editar Serviço", edit_admin_service_path(@service), class: "text-sm font-black text-indigo-600 uppercase tracking-widest hover:underline" %>
+  </div>
+
+  <div class="bg-white rounded-[3rem] border border-slate-100 shadow-xl overflow-hidden mb-10">
+    <div class="p-10 border-b border-slate-50">
+      <div class="flex items-center gap-6">
+        <div class="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center text-4xl text-white shadow-lg shadow-indigo-100">
+          🚿
+        </div>
+        <div>
+          <h1 class="text-4xl font-black text-slate-900 tracking-tight"><%= @service.name %></h1>
+          <p class="text-slate-500 mt-2 font-medium"><%= @service.description %></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-50">
+      <div class="p-10 text-center">
+        <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Valor Base</p>
+        <p class="text-4xl font-black text-indigo-600"><%= number_to_currency @service.price %></p>
+      </div>
+      <div class="p-10 text-center">
+        <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Tempo de Execução</p>
+        <p class="text-4xl font-black text-slate-800"><%= @service.duration_minutes %> <span class="text-lg font-bold text-slate-400 uppercase">min</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EQUIPE QUALIFICADA -->
+  <div class="space-y-6">
+    <h3 class="text-xl font-black text-slate-800 flex items-center gap-3">
+      <span class="p-2 bg-indigo-50 rounded-xl text-indigo-600 text-sm">👥</span>
+      Profissionais Qualificados
+    </h3>
+
+    <% if @qualified_staff.any? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <% @qualified_staff.each do |staff| %>
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+            <div class="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500">
+              <%= staff.email[0].upcase %>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800"><%= staff.email %></p>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-tighter"><%= staff.role.humanize %></p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-amber-50 p-6 rounded-2xl border border-amber-100 text-center">
+        <p class="text-sm text-amber-700 font-bold">⚠️ Nenhum profissional habilitado para este serviço ainda.</p>
+        <%= link_to "Gerenciar Equipe", admin_users_path, class: "text-xs font-black text-indigo-600 uppercase hover:underline mt-2 inline-block" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,144 @@
+<div class="px-4 sm:px-6 lg:px-8 ">
+  <div class="mb-6">
+    <%= link_to admin_products_path, class: "inline-flex items-center text-gray-600 hover:text-gray-900 mb-4" do %>
+      <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+      </svg>
+      Voltar
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Informações do Produto -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-8">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-bold text-white"><%= @product.name %></h1>
+              <p class="text-indigo-100 mt-1"><%= @product.brand %></p>
+              <span class="inline-flex items-center mt-2 px-3 py-1 bg-white/20 text-white text-sm font-medium rounded-full">
+                <%= @product.category.name %>
+              </span>
+            </div>
+            <%= link_to edit_admin_product_path(@product), class: "px-4 py-2 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition" do %>
+              Editar
+            <% end %>
+          </div>
+        </div>
+
+        <div class="px-6 py-6">
+          <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Preço</dt>
+              <dd class="mt-1 text-2xl font-bold text-gray-900"><%= number_to_currency(@product.price) %></dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Estoque Atual</dt>
+              <dd class="mt-1 text-2xl font-bold <%= @product.low_stock? ? 'text-red-600' : 'text-gray-900' %>">
+                <%= @product.stock_quantity %> unidades
+              </dd>
+            </div>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Estoque Mínimo</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @product.min_stock_level %> unidades</dd>
+            </div>
+
+            <% if @product.sku.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">SKU</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @product.sku %></dd>
+              </div>
+            <% end %>
+
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Status</dt>
+              <dd class="mt-1">
+                <span class="px-3 py-1 inline-flex text-xs font-medium rounded-full <%= @product.active? ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+                  <%= @product.active? ? 'Ativo' : 'Inativo' %>
+                </span>
+                <%= stock_status_badge(@product) %>
+              </dd>
+            </div>
+
+            <% if @product.description.present? %>
+              <div class="md:col-span-2">
+                <dt class="text-sm font-medium text-gray-500">Descrição</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @product.description %></dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Vendas Recentes -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 mt-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Vendas Recentes</h3>
+        <% if @recent_sales.any? %>
+          <div class="space-y-3">
+            <% @recent_sales.each do |sale_item| %>
+              <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div>
+                  <p class="font-medium text-gray-900">Venda #<%= sale_item.sale.id %></p>
+                  <p class="text-sm text-gray-600">
+                    <%= sale_item.sale.user.name %> • <%= sale_item.created_at.strftime("%d/%m/%Y") %>
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="font-semibold text-gray-900"><%= sale_item.quantity %> un.</p>
+                  <p class="text-sm text-gray-600"><%= number_to_currency(sale_item.total) %></p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-center text-gray-500 py-8">Nenhuma venda registrada</p>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Sidebar - Ações -->
+    <div class="space-y-6">
+      <!-- Ajustar Estoque -->
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Ajustar Estoque</h3>
+        
+        <%= form_with url: adjust_stock_admin_product_path(@product), method: :post, class: "space-y-4" do %>
+          <div>
+            <%= label_tag :adjustment_type, "Tipo", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= select_tag :adjustment_type, 
+                options_for_select([['Adicionar', 'add'], ['Remover', 'remove']]),
+                class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" %>
+          </div>
+
+          <div>
+            <%= label_tag :quantity, "Quantidade", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= number_field_tag :quantity, nil, min: 1, required: true,
+                class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" %>
+          </div>
+
+          <div>
+            <%= label_tag :reason, "Motivo", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= text_field_tag :reason, nil, placeholder: "Ex: Compra de fornecedor",
+                class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" %>
+          </div>
+
+          <%= submit_tag "Ajustar Estoque", class: "w-full px-4 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition" %>
+        <% end %>
+      </div>
+
+      <!-- Ações -->
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Ações</h3>
+        <div class="space-y-3">
+          <%= button_to toggle_active_admin_product_path(@product), method: :patch,
+              class: "w-full px-4 py-3 #{@product.active? ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'} text-white font-medium rounded-lg transition" do %>
+            <%= @product.active? ? 'Desativar Produto' : 'Ativar Produto' %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+<div class="max-w-3xl mx-auto px-4">
+  <!-- Cabeçalho e Navegação -->
+  <div class="mb-8">
+    <%= link_to admin_service_path(@service), class: "group flex items-center gap-2 text-sm font-bold text-slate-400 hover:text-indigo-600 transition" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform group-hover:-translate-x-1 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Cancelar e voltar para detalhes
+    <% end %>
+    
+    <h1 class="text-3xl font-black text-slate-900 mt-4 tracking-tight">
+      Editar: <span class="text-indigo-600"><%= @service.name %></span>
+    </h1>
+    <p class="text-slate-500 font-medium">Atualize as condições comerciais ou a descrição do serviço.</p>
+  </div>
+
+  <!-- Chamada do Formulário Parcial -->
+  <%= render "form", service: @service %>
+
+  <!-- Zona de Perigo (Exclusão) -->
+  <div class="mt-12 p-8 border-2 border-dashed border-red-100 rounded-[2.5rem] bg-red-50/30 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="text-center md:text-left">
+      <h3 class="text-sm font-black text-red-600 uppercase tracking-widest mb-1">Remover do Catálogo</h3>
+      <p class="text-xs text-slate-500 max-w-sm">
+        Atenção: A remoção deste serviço não afetará agendamentos passados, mas ele deixará de estar disponível para novas marcações.
+      </p>
+    </div>
+    
+    <%= button_to admin_service_path(@service), 
+        method: :delete, 
+        class: "w-full md:w-auto px-8 py-3 bg-white text-red-600 border border-red-200 rounded-2xl text-xs font-black hover:bg-red-600 hover:text-white transition shadow-sm active:scale-95",
+        data: { turbo_confirm: "Confirmar exclusão de '#{@service.name}'?" } do %>
+      Excluir Serviço
+    <% end %>
+  </div>
+</div>

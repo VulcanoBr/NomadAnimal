@@ -1,0 +1,70 @@
+<div class="max-w-7xl mx-auto px-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900">Gestão de Pets</h1>
+      <p class="text-slate-500 font-medium">Todos os animais cadastrados no NexoraPet.</p>
+    </div>
+    <%= link_to new_admin_pet_path, class: "bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 shadow-lg transition flex items-center gap-2" do %>
+      <span>🐾</span> Novo Pet
+    <% end %>
+  </div>
+
+  <!-- Busca -->
+  <div class="mb-8">
+    <%= form_with url: admin_pets_path, method: :get, class: "flex gap-2" do |f| %>
+      <%= f.text_field :query, value: params[:query], placeholder: "Buscar por nome do pet ou dono...", 
+          class: "w-full max-w-md rounded-xl border-slate-200 shadow-sm focus:ring-indigo-500" %>
+      <%= f.submit "Buscar", class: "bg-slate-100 px-6 py-2 rounded-xl font-bold text-slate-700 cursor-pointer hover:bg-slate-200" %>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-slate-50 border-b border-slate-100">
+        <tr>
+          <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Pet</th>
+          <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Dono / Tutor</th>
+          <th class="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">Espécie/Raça</th>
+          <th class="px-6 py-4 text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        <% @pets.each do |pet| %>
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden">
+                  <% if pet.photo.attached? %>
+                    <%= image_tag pet.photo.variant(resize_to_limit: [100, 100]), class: "h-full w-full object-cover" %>
+                  <% else %>
+                    <span>🐾</span>
+                  <% end %>
+                </div>
+                <span class="font-bold text-slate-800"><%= pet.name %></span>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-sm font-medium text-slate-600">
+              <%= pet.customer.name %>
+            </td>
+            <td class="px-6 py-4">
+              <span class="text-xs font-bold text-slate-500"><%= pet.species %></span>
+              <span class="text-slate-300 mx-1">•</span>
+              <span class="text-xs font-medium text-slate-400"><%= pet.breed %></span>
+            </td>
+            <td class="px-6 py-4 text-right">
+              <div class="flex justify-end gap-2">
+                <%= link_to "Ficha", admin_pet_path(pet), class: "p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition" %>
+                <%= link_to "Editar", edit_admin_pet_path(pet), class: "p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @pets.total_pages > 1 %>
+      <div class="bg-gray-50 px-6 py-4 border-t">
+        <%= paginate @pets %>
+      </div>
+    <% end %>
+</div>

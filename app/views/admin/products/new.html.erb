@@ -1,0 +1,23 @@
+<div class="px-4 sm:px-6 lg:px-8 py-8">
+  <div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+      <%= link_to admin_products_path, class: "inline-flex items-center text-gray-600 hover:text-gray-900" do %>
+        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+        </svg>
+        Voltar para Produtos
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+      <div class="text-center mb-8">
+        <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="text-4xl">📦</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">Cadastrar Novo Produto</h1>
+        <p class="mt-2 text-gray-600">Adicione um produto ao catálogo</p>
+      </div>
+      <%= render 'form' %>
+    </div>
+  </div>
+</div>

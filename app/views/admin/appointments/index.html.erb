@@ -1,0 +1,62 @@
+<div class="max-w-7xl mx-auto px-4 pb-20">
+  <!-- CABEÇALHO -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 tracking-tight text-indigo-600 uppercase">Agenda de Atendimentos</h1>
+      <p class="text-slate-500 font-medium">Gestão operacional e escala de profissionais.</p>
+    </div>
+
+    <!-- Navegação de Data -->
+    <div class="flex items-center bg-white rounded-2xl shadow-sm border border-slate-100 p-2">
+      <%= link_to admin_appointments_path(date: @date - 1.day), class: "p-2 hover:bg-slate-50 rounded-xl transition" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+      <% end %>
+      <span class="px-6 font-bold text-slate-700 text-sm"><%= l @date, format: :long %></span>
+      <%= link_to admin_appointments_path(date: @date + 1.day), class: "p-2 hover:bg-slate-50 rounded-xl transition" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+      <% end %>
+    </div>
+
+    <%= link_to new_admin_appointment_path, class: "bg-indigo-600 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition" do %>
+      + Novo Agendamento
+    <% end %>
+  </div>
+
+  <!-- SEÇÃO 1: AGENDAMENTOS DO DIA SELECIONADO -->
+  <section class="mb-16">
+    <h2 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+      <span class="w-2 h-2 bg-indigo-500 rounded-full"></span>
+      Atendimentos para <%= @date == Date.today ? "Hoje" : l(@date, format: :short) %>
+    </h2>
+
+    <div class="space-y-4">
+      <% if @appointments_today.any? %>
+        <% @appointments_today.each do |app| %>
+          <%= render "appointment_row", app: app %>
+        <% end %>
+      <% else %>
+        <div class="bg-white rounded-[2.5rem] border-2 border-dashed border-slate-100 p-12 text-center">
+          <p class="text-slate-400 font-bold">Nenhum serviço para esta data.</p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 2: AGENDAMENTOS FUTUROS -->
+  <section>
+    <h2 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+      <span class="w-2 h-2 bg-slate-300 rounded-full"></span>
+      Próximos Agendamentos (Futuros)
+    </h2>
+
+    <div class="space-y-4 opacity-90">
+      <% if @upcoming_appointments.any? %>
+        <% @upcoming_appointments.each do |app| %>
+          <%= render "appointment_row", app: app %>
+        <% end %>
+      <% else %>
+        <p class="text-slate-400 italic text-sm ml-4">Nenhum agendamento futuro encontrado.</p>
+      <% end %>
+    </div>
+  </section>
+</div>

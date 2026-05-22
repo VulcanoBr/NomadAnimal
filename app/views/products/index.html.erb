@@ -1,0 +1,54 @@
+<!-- app/views/products/index.html.erb -->
+<div class="max-w-7xl mx-auto px-4">
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Estoque NomadAnimal</h1>
+      <p class="text-slate-500">Controle de mercadorias e insumos.</p>
+    </div>
+    <%= link_to "Novo Produto", new_product_path, class: "bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all" %>
+  </div>
+
+  <% if @low_stock_count > 0 %>
+    <div class="mb-6 p-4 bg-amber-50 border-l-4 border-amber-400 text-amber-800 rounded-r-xl flex items-center gap-3">
+      <span class="text-2xl">⚠️</span>
+      <p class="font-medium">Existem <strong><%= @low_stock_count %></strong> produtos com estoque abaixo do nível mínimo!</p>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @products.each do |product| %>
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all">
+        <div class="flex justify-between items-start mb-4">
+          <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-1 rounded-lg uppercase tracking-wider">
+            <%= product.category.name %>
+          </span>
+          <p class="text-lg font-bold text-indigo-600"><%= number_to_currency product.price %></p>
+        </div>
+        
+        <h3 class="text-xl font-bold text-slate-800 mb-1"><%= product.name %></h3>
+        <p class="text-xs text-slate-400 mb-4">SKU: <%= product.sku %></p>
+
+        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Estoque Atual</p>
+            <p class="text-xl font-black <%= product.stock_quantity <= product.min_stock_level ? 'text-red-500' : 'text-slate-800' %>">
+              <%= product.stock_quantity %> un
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Mínimo</p>
+            <p class="font-bold text-slate-600"><%= product.min_stock_level %></p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex gap-2">
+          <%= link_to "Editar", edit_product_path(product), class: "flex-1 text-center py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition" %>
+          <%= form_with url: update_stock_product_path(product), method: :patch, class: "flex gap-1" do |f| %>
+            <%= f.hidden_field :quantity, value: 1 %>
+            <%= f.submit "+1", class: "px-4 py-2 bg-green-50 text-green-600 font-bold rounded-xl hover:bg-green-100 cursor-pointer transition" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="min-h-screen bg-gray-50 px-4 sm:px-6 lg:px-8">
+  
+  <!-- Cabeçalho -->
+  <div class="max-w-7xl pt-24 mx-auto text-center mb-2">
+    <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+      Todos os Produtos
+    </h1>
+    <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+      Encontre os melhores produtos para o cuidado e bem-estar do seu pet
+    </p>
+  </div>
+
+  <!-- Filtros -->
+  <div class="max-w-4xl mx-auto mb-8">
+    <%= form_with url: products_path, method: :get, local: true,
+      class: "grid grid-cols-1 md:grid-cols-3 gap-4 bg-white p-6 rounded-2xl shadow-lg" do %>
+
+      <!-- Busca por nome -->
+      <div class="md:col-span-2">
+        <%= label_tag :q, "Buscar produto",
+          class: "block text-sm font-semibold text-gray-700 mb-1" %>
+        <%= text_field_tag :q, @query,
+          placeholder: "Digite o nome do produto...",
+          class: "w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" %>
+      </div>
+
+      <!-- Categoria -->
+      <div>
+        <%= label_tag :category_id, "Categoria",
+          class: "block text-sm font-semibold text-gray-700 mb-1" %>
+        <%= select_tag :category_id, 
+          options_from_collection_for_select(@categories, :id, :name, params[:category_id]),
+          include_blank: "Todas as categorias",
+          class: "w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" %>
+      </div>
+
+      <!-- Botões -->
+      <div class="md:col-span-3 flex flex-col sm:flex-row gap-4 justify-center mt-4">
+        <%= submit_tag "Filtrar",
+          class: "px-8 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition" %>
+
+        <% if @query.present? || @category_id.present? %>
+          <%= link_to "Limpar filtros", products_path,
+            class: "px-8 py-3 text-indigo-600 font-semibold rounded-xl border border-indigo-600 hover:bg-indigo-50 transition text-center" %>
+        <% end %>
+      </div>
+
+    <% end %>
+  </div>
+
+  <!-- Indicador de filtros ativos -->
+  <% if @query.present? || @category_id.present? %>
+    <div class="text-center mb-10 text-sm text-gray-600">
+      Filtros aplicados:
+      <% if @query.present? %>
+        <span class="font-semibold">Nome: "<%= @query %>"</span>
+      <% end %>
+      <% if @category_id.present? %>
+        <span class="font-semibold ml-2">
+          Categoria:
+          <%= @categories.find { |c| c.id.to_s == @category_id.to_s }&.name %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Grid de Produtos -->
+  <div class="max-w-7xl mx-auto">
+
+    <% if @products.any? %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+        <% @products.each do |product| %>
+          <div
+            class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+
+            <!-- Imagem / Placeholder -->
+            <div class="aspect-square bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
+              <svg class="w-20 h-20 text-indigo-300" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm3 3h6v2H7V6zm0 4h6v2H7v-2z"/>
+              </svg>
+            </div>
+
+            <!-- Conteúdo -->
+            <div class="p-6">
+              <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wide">
+                <%= product.category.name %>
+              </span>
+
+              <h3 class="text-xl font-bold text-gray-900 mt-2 mb-3 truncate">
+                <%= product.name %>
+              </h3>
+
+              <p class="text-sm text-gray-600 mb-4 line-clamp-2">
+                <%= product.description.presence || "Produto de alta qualidade para seu pet." %>
+              </p>
+
+              <div class="flex items-center justify-between">
+                <span class="text-2xl font-bold text-indigo-600">
+                  <%= number_to_currency(product.price) %>
+                </span>
+
+                <% if product.in_stock? %>
+                  <%= link_to portal_products_path,
+                    class:"px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition" do %>
+                    Comprar
+                  <% end %>
+                <% else %>
+                  <span class="px-4 py-2 text-sm font-semibold text-red-600">
+                    Esgotado
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+      </div>
+    <% else %>
+      <!-- Nenhum produto -->
+      <div class="text-center py-20">
+        <svg class="w-20 h-20 mx-auto text-gray-400 mb-6" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v14l-7-3-7 3V3z" clip-rule="evenodd"/>
+        </svg>
+        <h3 class="text-2xl font-bold text-gray-700 mb-2">
+          Nenhum produto encontrado
+        </h3>
+        <p class="text-gray-500">
+          Tente ajustar os filtros ou realizar uma nova busca.
+        </p>
+      </div>
+    <% end %>
+
+  </div>
+</div>

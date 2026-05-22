@@ -1,0 +1,73 @@
+<!-- app/views/staff/dashboards/show.html.erb -->
+<div class="max-w-5xl mx-auto px-4">
+  <header class="mb-10">
+    <h1 class="text-3xl font-black text-slate-900">Minha Agenda <span class="text-indigo-600">Hoje</span></h1>
+    <p class="text-slate-500 font-medium">Olá, <%= Current.user.email.split('@').first %>. Você tem <%= @pending_count %> atendimentos pendentes.</p>
+  </header>
+
+  <!-- Resumo de Performance -->
+  <div class="grid grid-cols-2 gap-4 mb-10">
+    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Atendidos</p>
+      <p class="text-3xl font-black text-green-500"><%= @completed_count %></p>
+    </div>
+    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Restantes</p>
+      <p class="text-3xl font-black text-indigo-600"><%= @pending_count %></p>
+    </div>
+  </div>
+
+  <!-- Lista de Trabalho -->
+  <div class="space-y-4">
+    <% @my_appointments.each do |app| %>
+      <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 transition hover:shadow-md">
+        
+        <div class="flex items-center gap-6">
+          <div class="text-center min-w-[60px]">
+            <p class="text-2xl font-black text-slate-900"><%= app.starts_at.strftime("%H:%M") %></p>
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase">
+              <%= app.service.name %>
+            </span>
+          </div>
+          
+          <div>
+            <h3 class="text-xl font-black text-slate-800"><%= app.pet.name %></h3>
+            <p class="text-sm font-medium text-slate-400"><%= app.pet.breed %> • <%= app.customer.name %></p>
+          </div>
+        </div>
+
+        <div class="flex gap-2 w-full md:w-auto">
+          <% if app.scheduled? || app.confirmed? %>
+            <%= button_to "Iniciar Serviço", start_service_staff_appointment_path(app), method: :patch, class: "flex-1 md:flex-none px-6 py-3 bg-indigo-600 text-white font-black rounded-xl text-xs hover:bg-indigo-700 transition" %>
+          <% elsif app.in_progress? %>
+            <%= button_to "Finalizar", complete_service_staff_appointment_path(app), method: :patch, class: "flex-1 md:flex-none px-6 py-3 bg-green-500 text-white font-black rounded-xl text-xs hover:bg-green-600 transition" %>
+          <% end %>
+          <%= link_to "Ficha", staff_pet_path(app.pet), class: "px-6 py-3 bg-slate-100 text-slate-600 font-black rounded-xl text-xs hover:bg-slate-200 transition" %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @my_appointments.empty? %>
+      <div class="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200 text-slate-400">
+        Não há atendimentos escalados para você hoje.
+      </div>
+    <% end %>
+  </div>
+  <!-- SEÇÃO 2: AGENDAMENTOS FUTUROS -->
+  <section>
+    <h2 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+      <span class="w-2 h-2 bg-slate-300 rounded-full"></span>
+      Próximos Agendamentos (Futuros)
+    </h2>
+
+    <div class="space-y-4 opacity-90">
+      <% if @upcoming_appointments.any? %>
+        <% @upcoming_appointments.each do |app| %>
+          <%= render "appointment_feature", app: app %>
+        <% end %>
+      <% else %>
+        <p class="text-slate-400 italic text-sm ml-4">Nenhum agendamento futuro encontrado.</p>
+      <% end %>
+    </div>
+  </section>
+</div>

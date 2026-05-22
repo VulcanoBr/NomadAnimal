@@ -1,0 +1,53 @@
+<div class="max-w-6xl mx-auto">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900">Pet Shop Online</h1>
+      <p class="text-slate-500 font-medium">Os melhores produtos selecionados para o seu pet.</p>
+    </div>
+
+    <!-- Botão do Carrinho com Contador -->
+    <%= link_to portal_cart_path, class: "relative inline-flex items-center gap-3 px-6 py-3 bg-white border border-slate-200 rounded-2xl shadow-lg hover:shadow-indigo-100 transition group" do %>
+      <span class="text-xl">🛍️</span>
+      <span class="font-bold text-slate-700">Meu Carrinho</span>
+      <% if session[:cart]&.any? %>
+        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded-full border-2 border-white animate-bounce">
+          <%= session[:cart].values.sum %>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Grid de Produtos -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <% @products.each do |product| %>
+      <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden hover:shadow-2xl transition-all duration-500 group">
+        <!-- Imagem Placeholder com Icone por Categoria -->
+        <div class="aspect-square bg-slate-50 flex items-center justify-center text-6xl group-hover:scale-110 transition-transform duration-500">
+          <%= product_icon(product.category.name) %>
+        </div>
+
+        <div class="p-6">
+          <p class="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-1">
+            <%= product.category.name %>
+          </p>
+          <h3 class="font-bold text-slate-800 mb-2 h-12 overflow-hidden">
+            <%= product.name %>
+          </h3>
+          
+          <div class="flex items-center justify-between mt-4">
+            <span class="text-xl font-black text-slate-900"><%= number_to_currency product.price %></span>
+            
+            <!-- Botão de Adicionar (POST para o Carrinho) -->
+            <%= button_to portal_add_item_cart_path(product_id: product.id), 
+              method: :post, 
+              class: "p-3 bg-slate-900 text-white rounded-xl hover:bg-indigo-600 transition shadow-lg active:scale-90" do %>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

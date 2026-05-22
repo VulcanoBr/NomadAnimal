@@ -1,0 +1,79 @@
+<!-- app/views/portal/appointments/index.html.erb -->
+<div class="max-w-5xl mx-auto px-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900">Meus Agendamentos</h1>
+      <p class="text-slate-500 font-medium">Acompanhe as visitas dos seus pets ao NexoraPet.</p>
+    </div>
+    <%= link_to new_portal_appointment_path, class: "bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black hover:bg-indigo-700 transition shadow-xl shadow-indigo-100 flex items-center gap-2" do %>
+      <span>📅</span> Agendar Novo Serviço
+    <% end %>
+  </div>
+
+  <!-- SEÇÃO: PRÓXIMAS VISITAS -->
+  <section class="mb-12">
+    <h2 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+      <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+      Próximas Visitas
+    </h2>
+
+    <% if @upcoming_appointments.any? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% @upcoming_appointments.each do |app| %>
+          <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-md transition group">
+            <div class="flex justify-between items-start mb-4">
+              <div class="h-14 w-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                <%= app.pet.species == 'Cão' ? '🐶' : '🐱' %>
+              </div>
+              <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest <%= status_bg_color(app.status) %>">
+                <%= app.status.humanize %>
+              </span>
+            </div>
+
+            <h3 class="text-xl font-black text-slate-800"><%= app.pet.name %></h3>
+            <p class="text-sm font-bold text-indigo-600 mb-4"><%= app.service.name %></p>
+
+            <div class="pt-4 border-t border-slate-50 flex items-center justify-between text-slate-500">
+              <div class="flex flex-col">
+                <span class="text-[10px] font-black uppercase">Data e Hora</span>
+                <span class="text-sm font-bold text-slate-700"><%= l app.starts_at, format: :short %></span>
+              </div>
+              <%= link_to "Detalhes", portal_appointment_path(app), class: "text-xs font-black text-slate-400 hover:text-indigo-600" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2.5rem] p-12 text-center">
+        <p class="text-slate-400 font-medium">Você não tem agendamentos futuros. Que tal marcar um banho?</p>
+      </div>
+    <% end %>
+  </section>
+
+  <!-- SEÇÃO: HISTÓRICO -->
+  <section>
+    <h2 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6">Histórico de Visitas</h2>
+    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+      <table class="w-full text-left">
+        <tbody class="divide-y divide-slate-50">
+          <% @past_appointments.each do |app| %>
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="window.location='<%= portal_appointment_path(app) %>'">
+              <td class="px-6 py-4">
+                <p class="text-sm font-black text-slate-800"><%= app.pet.name %></p>
+                <p class="text-xs text-slate-400 font-bold uppercase"><%= app.service.name %></p>
+              </td>
+              <td class="px-6 py-4 text-sm text-slate-500 font-medium">
+                <%= l app.starts_at.to_date, format: :long %>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <span class="px-2 py-1 rounded-lg text-[10px] font-black uppercase <%= status_bg_color(app.status) %>">
+                  <%= app.status.humanize %>
+                </span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

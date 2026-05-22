@@ -1,0 +1,113 @@
+<!-- app/views/portal/profiles/edit.html.erb -->
+<!-- app/views/portal/profiles/edit.html.erb -->
+<div class="max-w-4xl mx-auto px-4">
+  <div class="mb-10">
+    <h1 class="text-3xl font-black text-slate-900">Meus Dados</h1>
+    <p class="text-slate-500 font-medium">Mantenha suas informações de contato atualizadas.</p>
+  </div>
+
+  <%= form_with(model: @customer, url: portal_profile_path, method: :patch, class: "space-y-8") do |f| %>
+    <% if @customer.errors.any? %>
+      <div class="bg-red-50 p-4 rounded-xl text-red-700 text-sm font-bold animate-pulse">
+        Por favor, corrija os erros abaixo antes de salvar.
+      </div>
+    <% end %>
+
+    <!-- Seção: Identificação -->
+    <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">
+      <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+        <span class="p-2 bg-indigo-50 rounded-xl text-indigo-600">👤</span> Identificação
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="md:col-span-2">
+          <%= f.label :name, "Nome Completo", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :name, class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+        <div>
+          <%= f.label :email, "E-mail (Usado para login)", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.email_field :email, class: "w-full rounded-2xl border-slate-200 py-3 bg-slate-50" %>
+        </div>
+        <div data-controller="maskphone">
+          <%= f.label :phone, "Telefone / WhatsApp", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :phone,
+                maxlength: "15",
+                placeholder: "(99) 99999-9999",
+                data: {
+                  maskphone_target: "inputPhone",
+                  action: "keyup->maskphone#addMaskToPhoneFields"
+                },
+                class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500"  %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seção: Endereço -->
+    <div data-controller="address" class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">
+      <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+        <span class="p-2 bg-indigo-50 rounded-xl text-indigo-600">📍</span> Endereço
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
+        <!-- Linha 1: CEP -->
+        <div class="md:col-span-2">
+          <%= f.label :zip_code, "CEP", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :zip_code,
+                placeholder: "99999-999",
+                maxlength: 9,
+                data: {
+                  address_target: "zipCode",
+                  action: "blur->address#fetchAddress"
+                },
+                class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+          <p data-address-target="error" class="hidden text-[10px] font-bold text-red-600 mt-1 uppercase"></p>
+        </div>
+
+        <div class="hidden md:block md:col-span-4"></div> <!-- Espaçador para manter o CEP na esquerda -->
+
+        <!-- Linha 2: Rua, Número e Complemento -->
+        <div class="md:col-span-3">
+          <%= f.label :street, "Rua/Avenida", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :street, data: { address_target: "street" }, 
+              class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+        <div class="md:col-span-1">
+          <%= f.label :number, "Nº", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :number, data: { address_target: "number" },
+              class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+        <div class="md:col-span-2">
+          <%= f.label :complement, "Complemento", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :complement, data: { address_target: "complement" },
+              class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+        
+        <!-- Linha 3: Bairro, Cidade e UF -->
+        <div class="md:col-span-2">
+          <%= f.label :neighborhood, "Bairro", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :neighborhood, data: { address_target: "neighborhood" }, 
+              class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+        <div class="md:col-span-3">
+          <%= f.label :city, "Cidade", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :city, data: { address_target: "city" }, 
+              class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+        <div class="md:col-span-1">
+          <%= f.label :state, "UF", class: "block text-xs font-black text-slate-400 uppercase mb-2" %>
+          <%= f.text_field :state, data: { address_target: "state" }, 
+              class: "w-full rounded-2xl border-slate-200 py-3 focus:ring-indigo-500" %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="flex flex-col md:flex-row justify-end gap-4 pt-4">
+      <%= link_to "Cancelar", portal_root_path, 
+          class: "order-2 md:order-1 px-10 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-2xl hover:bg-slate-50 transition text-center" %>
+      
+      <%= f.submit "Salvar Alterações", 
+          class: "order-1 md:order-2 px-10 py-4 bg-indigo-600 text-white font-black rounded-2xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

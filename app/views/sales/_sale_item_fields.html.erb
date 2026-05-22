@@ -1,0 +1,45 @@
+<!-- app/views/sales/_sale_item_fields.html.erb -->
+<div class="nested-fields item-row grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-4 transition-all">
+  
+  <!-- Seleção do Item (Produto ou Serviço) -->
+  <div class="md:col-span-6">
+    <%= f.label :itemable_id, "Produto / Serviço", class: "text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block" %>
+    <%# Agrupamos Produtos e Serviços para o Admin escolher qualquer um %>
+    <%= f.select :itemable_id, 
+        grouped_options_for_select({
+          'Produtos' => Product.where("stock_quantity > 0").map { |p| ["#{p.name} (#{number_to_currency p.price})", p.id, { data: { price: p.price, type: 'Product' } }] },
+          'Serviços' => Service.where(active: true).map { |s| ["#{s.name} (#{number_to_currency s.price})", s.id, { data: { price: s.price, type: 'Service' } }] }
+        }, f.object.itemable_id), 
+        { prompt: "Selecione um item..." }, 
+        class: "item-select w-full rounded-xl border-slate-200 text-sm focus:ring-indigo-500",
+        data: { action: "change->pos#updateItemData" } %>
+    
+    <%# Campo escondido para dizer se é Product ou Service %>
+    <%= f.hidden_field :itemable_type, class: "item-type" %>
+  </div>
+
+  <!-- Quantidade -->
+  <div class="md:col-span-2">
+    <%= f.label :quantity, "Qtd", class: "text-[10px] font-black text-slate-400 uppercase mb-1 block" %>
+    <%= f.number_field :quantity, min: 1, class: "qty-input w-full rounded-xl border-slate-200 text-sm focus:ring-indigo-500", 
+        data: { action: "input->pos#calculate" } %>
+  </div>
+
+  <!-- Preço Unitário (Vem automático mas pode ser editado pelo admin se quiser dar desconto no item) -->
+  <div class="md:col-span-3">
+    <%= f.label :unit_price, "Preço Unit. (R$)", class: "text-[10px] font-black text-slate-400 uppercase mb-1 block" %>
+    <%= f.number_field :unit_price, step: 0.01, class: "price-input w-full rounded-xl border-slate-200 text-sm focus:ring-indigo-500 font-bold text-indigo-600",
+        data: { action: "input->pos#calculate" } %>
+  </div>
+
+  <!-- Botão Remover -->
+  <div class="md:col-span-1 text-right">
+    <button type="button" data-action="click->pos#removeItem" class="p-2 text-red-400 hover:text-red-600 transition hover:bg-red-50 rounded-lg">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+      </svg>
+    </button>
+    <%# Campo para o Rails saber se deve deletar o item ao salvar %>
+    <%= f.hidden_field :_destroy %>
+  </div>
+</div>

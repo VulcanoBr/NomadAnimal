@@ -1,0 +1,17 @@
+<div class="max-w-3xl mx-auto px-4">
+  <!-- Cabeçalho e Navegação -->
+  <div class="mb-8">
+    <%= link_to admin_services_path, class: "group flex items-center gap-2 text-sm font-bold text-slate-400 hover:text-indigo-600 transition" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform group-hover:-translate-x-1 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Voltar para o catálogo
+    <% end %>
+    
+    <h1 class="text-3xl font-black text-slate-900 mt-4 tracking-tight">Cadastrar Novo Serviço</h1>
+    <p class="text-slate-500 font-medium">Defina o nome, preço e tempo estimado para o novo serviço.</p>
+  </div>
+
+  <!-- Chamada do Formulário Parcial -->
+  <%= render "form", service: @service %>
+</div>

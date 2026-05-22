@@ -1,0 +1,28 @@
+<!-- app/views/layouts/landing.html.erb -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "NomadeAnimal - Seu Pet em Boas Mãos" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+  <body class="bg-white text-slate-900 font-sans antialiased">
+    
+    <!-- Inclui a Navbar em todas as páginas do layout landing -->
+    <%= render "shared/navbar" %>
+
+    <main>
+      <%= render "shared/flash" if flash.any? %>
+      <%= yield %>
+    </main>
+
+    <!-- Inclui o Footer em todas as páginas do layout landing -->
+    <%= render "shared/footer" %>
+
+  </body>
+</html>

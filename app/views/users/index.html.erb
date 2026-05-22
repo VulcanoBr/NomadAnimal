@@ -1,0 +1,32 @@
+<!-- app/views/users/index.html.erb -->
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold">Equipe NomadAnimal</h1>
+  <%= link_to "Novo Usuário", new_user_path, class: "bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-200" %>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+  <table class="w-full text-left border-collapse">
+    <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="px-6 py-4 text-sm font-semibold text-slate-600">E-mail</th>
+        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Papel</th>
+        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Ações</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% @users.each do |user| %>
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-6 py-4 text-sm"><%= user.email %></td>
+          <td class="px-6 py-4">
+            <span class="px-2 py-1 text-xs font-bold rounded-full <%= user.admin? ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700' %>">
+              <%= user.role.humanize %>
+            </span>
+          </td>
+          <td class="px-6 py-4 text-sm">
+            <%= link_to "Editar", edit_user_path(user), class: "text-indigo-600 hover:underline" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

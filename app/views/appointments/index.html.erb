@@ -1,0 +1,73 @@
+<!-- app/views/appointments/index.html.erb -->
+<div class="max-w-7xl mx-auto px-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+      <h1 class="text-3xl font-extrabold text-slate-900">Agenda NomadAnimal</h1>
+      <p class="text-slate-500">Controle de atendimentos e profissionais.</p>
+    </div>
+
+    <div class="flex items-center bg-white rounded-2xl shadow-sm border border-slate-200 p-1">
+      <%= link_to "←", appointments_path(date: @date - 1.day), class: "p-2 hover:bg-slate-100 rounded-xl transition" %>
+      <span class="px-6 font-bold text-slate-700"><%= l @date, format: :long %></span>
+      <%= link_to "→", appointments_path(date: @date + 1.day), class: "p-2 hover:bg-slate-100 rounded-xl transition" %>
+    </div>
+
+    <%= link_to "Novo Agendamento", new_appointment_path, class: "bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all" %>
+  </div>
+
+  <% if @appointments.any? %>
+    <div class="space-y-4">
+      <% @appointments.each do |app| %>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row md:items-center gap-6">
+          <!-- Horário -->
+          <div class="md:w-32 border-l-4 <%= status_border_color(app.status) %> pl-4">
+            <p class="text-lg font-bold text-slate-800"><%= app.starts_at.strftime("%H:%M") %></p>
+            <p class="text-xs text-slate-400 font-medium">Fim: <%= app.ends_at.strftime("%H:%M") %></p>
+          </div>
+
+          <!-- Pet e Cliente -->
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🐾</span>
+              <h3 class="font-bold text-slate-900"><%= app.pet.name %></h3>
+              <span class="text-slate-300">•</span>
+              <span class="text-sm text-slate-500 font-medium"><%= app.customer.name %></span>
+            </div>
+            <div class="mt-1">
+              <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-1 rounded-lg uppercase">
+                <%= app.service.name %>
+              </span>
+            </div>
+          </div>
+
+          <!-- Profissional -->
+          <div class="md:w-48">
+            <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Profissional</p>
+            <p class="text-sm font-semibold text-slate-700"><%= app.employee.email.split('@').first.capitalize %></p>
+          </div>
+
+          <!-- Status e Ações -->
+          <div class="flex items-center gap-3">
+            <div class="dropdown relative group">
+              <button class="px-4 py-2 rounded-xl text-xs font-bold <%= status_bg_color(app.status) %> transition-all cursor-pointer">
+                <%= app.status.humanize %> ↓
+              </button>
+              <!-- Menu de troca de status rápido -->
+              <div class="hidden group-hover:block absolute right-0 mt-1 w-40 bg-white border border-slate-200 rounded-xl shadow-xl z-10 overflow-hidden">
+                <% Appointment.statuses.keys.each do |s| %>
+                  <%= button_to s.humanize, update_status_appointment_path(app, status: s), method: :patch, class: "w-full text-left px-4 py-2 text-xs hover:bg-slate-50 transition" %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-3xl border-2 border-dashed border-slate-200 p-20 text-center">
+      <div class="text-5xl mb-4">📅</div>
+      <h3 class="text-xl font-bold text-slate-800">Nenhum agendamento para este dia</h3>
+      <p class="text-slate-500 mt-2">Os serviços marcados aparecerão aqui.</p>
+    </div>
+  <% end %>
+</div>

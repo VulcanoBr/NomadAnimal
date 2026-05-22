@@ -1,0 +1,72 @@
+<!-- app/views/stock_movements/index.html.erb -->
+<div class="max-w-4xl mx-auto">
+  <div class="flex items-center gap-4 mb-8">
+    <%= link_to products_path, class: "p-2 hover:bg-slate-100 rounded-full transition" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+    <% end %>
+    <h1 class="text-2xl font-bold">Movimentação de Estoque: <span class="text-indigo-600"><%= @product.name %></span></h1>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+    <!-- Card de Ação Rápida: Entrada -->
+    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm md:col-span-2">
+      <h3 class="font-bold text-slate-800 mb-4">Registrar Movimentação Manual</h3>
+      <%= form_with url: product_stock_movements_path(@product), class: "grid grid-cols-1 md:grid-cols-3 gap-4 items-end" do |f| %>
+        <div>
+          <%= f.label :quantity, "Quantidade", class: "block text-xs font-bold text-slate-400 mb-1 uppercase" %>
+          <%= f.number_field :quantity, min: 1, value: 1, class: "w-full rounded-xl border-slate-200 focus:ring-indigo-500" %>
+        </div>
+        <div>
+          <%= f.label :movement_type, "Tipo", class: "block text-xs font-bold text-slate-400 mb-1 uppercase" %>
+          <%= f.select :movement_type, [["Entrada (Compra)", "restock"], ["Ajuste Positivo", "manual_adjustment"], ["Saída (Perda)", "loss"]], {}, class: "w-full rounded-xl border-slate-200" %>
+        </div>
+        <div>
+          <%= f.submit "Executar", class: "w-full bg-slate-900 text-white py-2.5 rounded-xl font-bold hover:bg-slate-800 cursor-pointer transition" %>
+        </div>
+        <div class="md:col-span-3">
+          <%= f.text_field :note, placeholder: "Observação / Motivo...", class: "w-full rounded-xl border-slate-200 text-sm" %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Resumo Atual -->
+    <div class="bg-indigo-600 p-6 rounded-3xl text-white shadow-lg shadow-indigo-100 flex flex-col justify-center">
+      <p class="text-xs font-bold uppercase opacity-70">Estoque Atual</p>
+      <p class="text-4xl font-black"><%= @product.stock_quantity %></p>
+      <p class="text-[10px] mt-2 italic">Mínimo desejado: <%= @product.min_stock_level %></p>
+    </div>
+  </div>
+
+  <!-- Tabela de Histórico -->
+  <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+    <table class="w-full text-left">
+      <thead class="bg-slate-50 border-b border-slate-100">
+        <tr>
+          <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Data</th>
+          <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Operação</th>
+          <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Responsável</th>
+          <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-right">Qtd</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        <% @movements.each do |m| %>
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-6 py-4 text-sm text-slate-500"><%= m.created_at.strftime("%d/%m/%y %H:%M") %></td>
+            <td class="px-6 py-4">
+              <span class="text-xs font-bold uppercase <%= movement_color(m.movement_type) %>">
+                <%= m.movement_type.humanize %>
+              </span>
+              <% if m.note.present? %>
+                <p class="text-[10px] text-slate-400 italic mt-1"><%= m.note %></p>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 text-sm font-medium text-slate-700"><%= m.user.email.split('@').first %></td>
+            <td class="px-6 py-4 text-right font-bold <%= m.quantity.positive? ? 'text-green-600' : 'text-red-500' %>">
+              <%= m.quantity.positive? ? "+#{m.quantity}" : m.quantity %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

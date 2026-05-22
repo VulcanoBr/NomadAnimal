@@ -1,0 +1,83 @@
+<div class="max-w-4xl mx-auto px-4 pb-20">
+  <div class="mb-8">
+    <%= link_to "← Voltar para Busca", staff_pets_path, class: "text-sm font-bold text-slate-400 hover:text-indigo-600 transition" %>
+  </div>
+
+  <!-- Header do Pet -->
+  <div class="bg-white rounded-[3rem] border border-slate-100 shadow-xl overflow-hidden mb-10">
+    <div class="md:flex">
+      <div class="md:w-1/3 bg-slate-900 p-8 flex flex-col items-center justify-center text-white">
+        <div class="h-40 w-40 rounded-3xl overflow-hidden mb-4 shadow-2xl border-4 border-white/10">
+          <% if @pet.photo.attached? %>
+            <%= image_tag @pet.photo, class: "w-full h-full object-cover" %>
+          <% else %>
+            <div class="w-full h-full bg-slate-800 flex items-center justify-center text-6xl">🐾</div>
+          <% end %>
+        </div>
+        <h2 class="text-3xl font-black uppercase tracking-tighter"><%= @pet.name %></h2>
+        <p class="text-sm font-bold text-indigo-400 uppercase tracking-widest"><%= @pet.breed %></p>
+      </div>
+
+      <div class="md:w-2/3 p-10 grid grid-cols-2 gap-8 bg-white">
+        <div>
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Peso</p>
+          <p class="text-lg font-bold text-slate-800"><%= @pet.weight %> kg</p>
+        </div>
+        <div>
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Dono</p>
+          <p class="text-lg font-bold text-slate-800"><%= @pet.customer.name %></p>
+        </div>
+        <div class="col-span-2">
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Observações Comportamentais</p>
+          <p class="text-sm text-slate-600 bg-amber-50 p-4 rounded-2xl border border-amber-100 italic">
+            <%= @pet.observations.present? ? @pet.observations : "Nenhuma observação registrada." %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prontuário Médico -->
+  <div class="space-y-6">
+    <div class="flex justify-between items-center">
+      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight flex items-center gap-3">
+        <span class="p-2 bg-indigo-600 rounded-xl text-white text-xs">📋</span>
+        Histórico Clínico
+      </h3>
+
+      <%# Botão exclusivo para Veterinários ou Admins %>
+      <% if can_write_medical_records?(Current.user) %>
+        <button onclick="document.getElementById('modal-medical').classList.remove('hidden')" 
+                class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
+          + Nova Evolução
+        </button>
+      <% end %>
+    </div>
+
+    <!-- Lista de Registros -->
+    <div class="space-y-4">
+      <% @medical_records.each do |record| %>
+        <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="px-2 py-0.5 rounded-lg text-[9px] font-black uppercase <%= category_color(record.category) %>">
+                <%= record.category.humanize %>
+              </span>
+              <h4 class="text-lg font-black text-slate-900 mt-2"><%= record.title %></h4>
+              <p class="text-sm text-slate-500 mt-1 leading-relaxed"><%= record.description %></p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-black text-slate-400 uppercase tracking-tighter"><%= l record.date, format: :short %></p>
+              <p class="text-[10px] font-bold text-indigo-400">Dr(a). <%= record.user.email.split('@').first %></p>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Novo Registro Médico (Mesmo que o Admin usa) -->
+<% if can_write_medical_records?(Current.user) %>
+  <%= render "shared/medical_record_modal", pet: @pet %>
+<% end %>

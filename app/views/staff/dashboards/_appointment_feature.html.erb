@@ -1,0 +1,50 @@
+<%# app/views/admin/appointments/_appointment_row.html.erb %>
+<div class="bg-white p-6 rounded-[2rem] border <%= app.employee.nil? ? 'border-amber-200 bg-amber-50/30' : 'border-slate-100 shadow-sm' %> flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-md transition relative group">
+  
+  <!-- Alerta de Profissional Faltando -->
+  <% if app.employee.nil? %>
+    <div class="absolute -top-2 -left-2 bg-amber-500 text-white text-[10px] font-black px-2 py-1 rounded-lg shadow-sm animate-bounce">
+      ESCALA PENDENTE
+    </div>
+  <% end %>
+
+  <!-- Horário e Status -->
+  <div class="flex items-center gap-4">
+    <div class="text-center min-w-[60px]">
+      <p class="text-xl font-black text-slate-900"><%= app.starts_at.strftime("%H:%M") %></p>
+      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"><%= l app.starts_at, format: "%d/%m" %></p>
+    </div>
+    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest <%= status_color_class(app.status) %>">
+      <%= app.status.humanize %>
+    </span>
+  </div>
+
+  <!-- Pet e Cliente -->
+  <div class="md:flex-1">
+    <div class="flex items-center gap-2">
+      
+        <span class="font-black text-slate-800 text-lg"><%= app.pet.name %></span>
+      
+      <span class="text-slate-300">•</span>
+      <span class="text-slate-500 font-medium text-sm"><%= app.customer.name %></span>
+    </div>
+    <p class="text-indigo-600 font-bold text-xs uppercase tracking-tighter"><%= app.service.name %></p>
+  </div>
+
+  <!-- FUNCIONÁRIO (Destaque se nulo) -->
+  <div class="min-w-[220px]">
+    <% if app.employee %>
+      <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+        <div class="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shadow-sm">
+          <%= app.employee.email[0].upcase %>
+        </div>
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Profissional</p>
+          <p class="text-sm font-bold text-slate-700"><%= app.employee.email.split('@').first.capitalize %></p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  
+
+</div>

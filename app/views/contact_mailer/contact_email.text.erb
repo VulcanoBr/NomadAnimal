@@ -1,0 +1,14 @@
+NOVA MENSAGEM DE CONTATO - NomadAnimal
+=====================================
+
+Nome: <%= @contact_message.name %>
+E-mail: <%= @contact_message.email %>
+<% if @contact_message.phone.present? %>Telefone: <%= @contact_message.phone %><% end %>
+Assunto: <%= @contact_message.subject %>
+
+Mensagem:
+---------
+<%= @contact_message.message %>
+
+-------------------------------------
+Para responder, envie um email para: <%= @contact_message.email %>
